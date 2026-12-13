@@ -1,13 +1,59 @@
 [gd_scene format=3 uid="uid://fop01yrfd6on"]
 
 [ext_resource type="Script" uid="uid://dqk2lembfpgyu" path="res://scenes/paddle.gd" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://cxvgn5jfhfjca" path="res://scenes/ball.tscn" id="2_0wfyh"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jyhfs"]
+size = Vector2(120, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o5qli"]
+size = Vector2(20, 768)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0wfyh"]
+size = Vector2(20, 768)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sugp2"]
+size = Vector2(1326, 20)
 
 [node name="Main" type="Node2D" unique_id=477642157]
 
-[node name="Paddle" type="Node2D" parent="." unique_id=1528765162]
+[node name="Paddle" type="CharacterBody2D" parent="." unique_id=261833779]
+position = Vector2(683, 740)
+motion_mode = 1
 script = ExtResource("1_o5qli")
 
 [node name="ColorRect" type="ColorRect" parent="Paddle" unique_id=874861281]
-offset_right = 120.0
-offset_bottom = 20.0
+offset_left = -60.0
+offset_top = -10.0
+offset_right = 60.0
+offset_bottom = 10.0
 color = Color(0.48917657, 0.867832, 1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Paddle" unique_id=1258488130]
+shape = SubResource("RectangleShape2D_jyhfs")
+
+[node name="Walls" type="Node2D" parent="." unique_id=1378301499]
+
+[node name="WallLeft" type="StaticBody2D" parent="Walls" unique_id=449401283]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallLeft" unique_id=1535949802]
+position = Vector2(10, 384)
+shape = SubResource("RectangleShape2D_o5qli")
+debug_color = Color(0.70196074, 0, 0.04495403, 0.41960785)
+
+[node name="WallRight" type="StaticBody2D" parent="Walls" unique_id=144297192]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallRight" unique_id=691984194]
+position = Vector2(1356, 384)
+shape = SubResource("RectangleShape2D_0wfyh")
+debug_color = Color(0.7019608, 0, 0.043137256, 0.41960785)
+
+[node name="WallTop" type="StaticBody2D" parent="Walls" unique_id=1402329080]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallTop" unique_id=2034057333]
+position = Vector2(683, 10)
+shape = SubResource("RectangleShape2D_sugp2")
+debug_color = Color(0.7019608, 0, 0.043137256, 0.41960785)
+
+[node name="Ball" parent="." unique_id=726270590 instance=ExtResource("2_0wfyh")]
+position = Vector2(683, 600)
