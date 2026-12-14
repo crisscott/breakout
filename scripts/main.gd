@@ -1,0 +1,60 @@
+extends Node2D
+
+const BRICK_SCENE: PackedScene = preload("res://scenes/brick.tscn")
+
+@export_group("Cuadrícula de ladrillos")
+@export_range(1, 12) var rows: int = 5
+@export_range(1, 18) var columns: int = 14
+## Debe coincidir con el CollisionShape2D de brick.tscn.
+@export var brick_size: Vector2 = Vector2(64.0, 24.0)
+## Separación entre ladrillos, en píxeles.
+@export var gap: float = 8.0
+## Distancia desde el borde superior de la pantalla hasta la primera fila.
+@export var top_margin: float = 80.0
+
+var score: int = 0
+var _bricks_left: int = 0
+
+
+func _ready() -> void:
+	_spawn_bricks()
+
+
+func _spawn_bricks() -> void:
+	var viewport_width: float = get_viewport_rect().size.x
+	var max_width_size: float = (columns * brick_size.x) + (gap * (columns - 1))
+
+	var start_x: float = (viewport_width - max_width_size) / 2.0
+
+	for row in rows:
+		for column in columns: 
+			var brick: Brick = BRICK_SCENE.instantiate() as Brick
+
+			var position_x: float = start_x + (brick_size.x * column) + (brick_size.x / 2.0) + (gap * column)
+			var position_y: float = top_margin + (brick_size.y * row) + (brick_size.y / 2.0) + (gap * row)
+
+			brick.position = Vector2(
+				position_x, 
+				position_y
+			)
+
+			brick.max_hits = rows - row
+
+			brick.destroyed.connect(_on_brick_destroyed)
+
+			_bricks_left += 1
+
+			add_child(brick)
+
+
+## Se ejecuta cada vez que un ladrillo emite `destroyed`.
+func _on_brick_destroyed(points: int) -> void:
+	score += points
+	_bricks_left -= 1
+
+	print("Puntos: %d, Ladrillos restantes: %d" % [score, _bricks_left])
+
+	if _bricks_left <= 0:
+		print("¡Victoria!")
+
+	pass

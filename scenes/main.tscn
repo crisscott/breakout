@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://fop01yrfd6on"]
 
-[ext_resource type="Script" uid="uid://dqk2lembfpgyu" path="res://scenes/paddle.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://c2qvt4fi8dhg6" path="res://scripts/main.gd" id="1_jyhfs"]
+[ext_resource type="Script" uid="uid://dqk2lembfpgyu" path="res://scripts/paddle.gd" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://cxvgn5jfhfjca" path="res://scenes/ball.tscn" id="2_0wfyh"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jyhfs"]
@@ -16,6 +17,9 @@ size = Vector2(20, 768)
 size = Vector2(1326, 20)
 
 [node name="Main" type="Node2D" unique_id=477642157]
+script = ExtResource("1_jyhfs")
+rows = 1
+columns = 2
 
 [node name="Paddle" type="CharacterBody2D" parent="." unique_id=261833779]
 position = Vector2(683, 740)
