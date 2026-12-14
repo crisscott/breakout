@@ -30,8 +30,7 @@
 1. Game loop e input ✅
 2. Física, pelota y colisiones ✅
 3. Ladrillos, instanciación y señales ✅
-    - Pendiente: responder el checkpoint de la fase 3
-4. Flujo del juego (menú, pausa, game over) ← ACTUAL
-5. UI y persistencia
+4. Flujo del juego (menú, pausa, game over) ✅
+5. UI y persistencia ← ACTUAL
 6. Juice (tweens, partículas, screen shake, audio)
 7. Export web + CI con GitHub Actions + itch.io
