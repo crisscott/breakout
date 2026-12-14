@@ -66,12 +66,9 @@ func _on_brick_destroyed(points: int) -> void:
 	if _bricks_left <= 0:
 		print("¡Victoria!")
 
-	pass
-
 
 ## Conectada desde el editor a la señal body_entered de DeathZone.
 func _on_death_zone_body_entered(body: Node2D) -> void:
-	# TODO(human): si lo que cayó es la pelota, resta una vida y decide: ¿reinicio o game over?
 	if body is Ball:
 		var ball: Ball = body as Ball
 		_lives -= 1
