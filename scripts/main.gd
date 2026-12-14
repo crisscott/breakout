@@ -21,6 +21,8 @@ var _lives: int = 0
 
 @onready var _ball: Ball = $Ball
 @onready var _paddle: Paddle = $Paddle
+@onready var _end_screen: EndScreen = $EndScreen
+@onready var _pause_menu: PauseMenu = $PauseMenu
 
 
 func _ready() -> void:
@@ -64,7 +66,7 @@ func _on_brick_destroyed(points: int) -> void:
 	print("Puntos: %d, Ladrillos restantes: %d" % [score, _bricks_left])
 
 	if _bricks_left <= 0:
-		print("¡Victoria!")
+		_end_game("¡VICTORIA!")
 
 
 ## Conectada desde el editor a la señal body_entered de DeathZone.
@@ -75,7 +77,14 @@ func _on_death_zone_body_entered(body: Node2D) -> void:
 		print("Vidas restantes: %d" % _lives)
 
 		if _lives <= 0:
-			print("Game Over")
+			_end_game("GAME OVER")
 			ball.velocity = Vector2.ZERO
 		else:
 			ball.serve_on(_paddle)
+
+
+## Congela la partida y muestra la pantalla final.
+func _end_game(title: String) -> void:
+	get_tree().paused = true
+	_end_screen.show_result(title)
+	_pause_menu.process_mode = Node.PROCESS_MODE_DISABLED
