@@ -1,23 +1,51 @@
 class_name Ball
 extends CharacterBody2D
 
+enum State { SERVING, PLAYING }
+
 @export var speed: float = 350.0
 @export_range(0.0, 80.0) var max_bounce_angle_deg: float = 60.0
+## Distancia vertical entre el centro de la paleta y el de la pelota durante el saque.
+@export var serve_offset_y: float = 20.0
 
-func _ready() -> void:
-	_launch()
+var _state: State = State.SERVING
+## Paleta a la que se pega la pelota mientras espera el saque.
+var _paddle: Paddle
 
 
-## Recoloca la pelota y la vuelve a lanzar. Main lo usa al perder una vida.
-func reset(start_position: Vector2) -> void:
-	global_position = start_position
-	_launch()
+## Pega la pelota a la paleta y espera el saque. Main lo llama al empezar y al perder una vida.
+func serve_on(paddle: Paddle) -> void:
+	_paddle = paddle
+	velocity = Vector2.ZERO
+	_state = State.SERVING
+
+
+func _physics_process(delta: float) -> void:
+	match _state:
+		State.SERVING:
+			_process_serving()
+		State.PLAYING:
+			_process_playing(delta)
+
+
+func _process_serving() -> void:
+	var paddle_position: Vector2 = _paddle.global_position
+	global_position = Vector2(
+		paddle_position.x, 
+		paddle_position.y - serve_offset_y
+	)
+	var launch_pressed: bool = Input.is_action_just_pressed("launch")
+	if launch_pressed:
+		_launch()
+		_state = State.PLAYING
 
 
 func _launch() -> void:
+	# TODO(human) opcional: que la dirección del saque dependa del movimiento de _paddle.
 	velocity = Vector2(1, -1).normalized() * speed
 
-func _physics_process(delta: float) -> void:
+
+func _process_playing(delta: float) -> void:
 	var collision: KinematicCollision2D = move_and_collide(velocity * delta)
 	if collision == null:
 		return

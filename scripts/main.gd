@@ -18,14 +18,14 @@ const BRICK_SCENE: PackedScene = preload("res://scenes/brick.tscn")
 var score: int = 0
 var _bricks_left: int = 0
 var _lives: int = 0
-var _ball_start_position: Vector2
 
 @onready var _ball: Ball = $Ball
+@onready var _paddle: Paddle = $Paddle
 
 
 func _ready() -> void:
 	_lives = starting_lives
-	_ball_start_position = _ball.global_position
+	_ball.serve_on(_paddle)
 	_spawn_bricks()
 
 
@@ -81,4 +81,4 @@ func _on_death_zone_body_entered(body: Node2D) -> void:
 			print("Game Over")
 			ball.velocity = Vector2.ZERO
 		else:
-			ball.reset(_ball_start_position)
+			ball.serve_on(_paddle)
