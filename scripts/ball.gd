@@ -15,6 +15,8 @@ func _physics_process(delta: float) -> void:
 		_bounce_off_paddle(collider as Paddle)
 	else:
 		velocity = velocity.bounce(collision.get_normal())
+		if collider is Brick:
+			(collider as Brick).hit()
 
 
 func _bounce_off_paddle(paddle: Paddle) -> void:
