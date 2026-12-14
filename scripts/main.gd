@@ -14,19 +14,29 @@ const BRICK_SCENE: PackedScene = preload("res://scenes/brick.tscn")
 
 @export_group("Partida")
 @export_range(1, 9) var starting_lives: int = 3
+@export_range(0, 1000) var starting_score: int = 0
 
-var score: int = 0
+
+var score: int = 0:
+	set(value):
+		score = value
+		_hud.set_score(value)
 var _bricks_left: int = 0
-var _lives: int = 0
+var _lives: int = 0:
+	set(value):
+		_lives = value
+		_hud.set_lives(value)
 
 @onready var _ball: Ball = $Ball
 @onready var _paddle: Paddle = $Paddle
 @onready var _end_screen: EndScreen = $EndScreen
 @onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _hud: Hud = $Hud
 
 
 func _ready() -> void:
 	_lives = starting_lives
+	score = starting_score
 	_ball.serve_on(_paddle)
 	_spawn_bricks()
 
