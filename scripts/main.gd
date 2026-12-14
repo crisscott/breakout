@@ -12,11 +12,20 @@ const BRICK_SCENE: PackedScene = preload("res://scenes/brick.tscn")
 ## Distancia desde el borde superior de la pantalla hasta la primera fila.
 @export var top_margin: float = 80.0
 
+@export_group("Partida")
+@export_range(1, 9) var starting_lives: int = 3
+
 var score: int = 0
 var _bricks_left: int = 0
+var _lives: int = 0
+var _ball_start_position: Vector2
+
+@onready var _ball: Ball = $Ball
 
 
 func _ready() -> void:
+	_lives = starting_lives
+	_ball_start_position = _ball.global_position
 	_spawn_bricks()
 
 
@@ -58,3 +67,18 @@ func _on_brick_destroyed(points: int) -> void:
 		print("¡Victoria!")
 
 	pass
+
+
+## Conectada desde el editor a la señal body_entered de DeathZone.
+func _on_death_zone_body_entered(body: Node2D) -> void:
+	# TODO(human): si lo que cayó es la pelota, resta una vida y decide: ¿reinicio o game over?
+	if body is Ball:
+		var ball: Ball = body as Ball
+		_lives -= 1
+		print("Vidas restantes: %d" % _lives)
+
+		if _lives <= 0:
+			print("Game Over")
+			ball.velocity = Vector2.ZERO
+		else:
+			ball.reset(_ball_start_position)

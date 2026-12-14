@@ -16,6 +16,9 @@ size = Vector2(20, 768)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sugp2"]
 size = Vector2(1326, 20)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tbgi4"]
+size = Vector2(1366, 40)
+
 [node name="Main" type="Node2D" unique_id=477642157]
 script = ExtResource("1_jyhfs")
 rows = 1
@@ -61,3 +64,11 @@ debug_color = Color(0.7019608, 0, 0.043137256, 0.41960785)
 
 [node name="Ball" parent="." unique_id=726270590 instance=ExtResource("2_0wfyh")]
 position = Vector2(683, 600)
+
+[node name="DeathZone" type="Area2D" parent="." unique_id=717059324]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathZone" unique_id=1192222850]
+position = Vector2(683, 808)
+shape = SubResource("RectangleShape2D_tbgi4")
+
+[connection signal="body_entered" from="DeathZone" to="." method="_on_death_zone_body_entered"]
