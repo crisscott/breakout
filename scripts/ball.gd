@@ -5,6 +5,7 @@ enum State { SERVING, PLAYING }
 
 @export var speed: float = 350.0
 @export_range(0.0, 80.0) var max_bounce_angle_deg: float = 60.0
+@export_range(0.0, 80.0) var serve_angle_deg: float = 45.0
 ## Distancia vertical entre el centro de la paleta y el de la pelota durante el saque.
 @export var serve_offset_y: float = 20.0
 
@@ -41,8 +42,8 @@ func _process_serving() -> void:
 
 
 func _launch() -> void:
-	# TODO(human) opcional: que la dirección del saque dependa del movimiento de _paddle.
-	velocity = Vector2(1, -1).normalized() * speed
+	var offset: float = signf(_paddle.velocity.x)
+	_set_velocity_from_offset(offset, serve_angle_deg)
 
 
 func _process_playing(delta: float) -> void:
@@ -60,6 +61,10 @@ func _process_playing(delta: float) -> void:
 
 func _bounce_off_paddle(paddle: Paddle) -> void:
 	var offset: float = (global_position.x - paddle.global_position.x) / paddle.half_width
+	_set_velocity_from_offset(offset)
+
+
+func _set_velocity_from_offset(offset: float, angle: float = max_bounce_angle_deg) -> void:
 	offset = clampf(offset, -1.0, 1.0)
-	var angle: float = deg_to_rad(offset * max_bounce_angle_deg)
-	velocity = Vector2.UP.rotated(angle) * speed
+	var angle_rad: float = deg_to_rad(offset * angle)
+	velocity = Vector2.UP.rotated(angle_rad) * speed
