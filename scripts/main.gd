@@ -96,5 +96,7 @@ func _on_death_zone_body_entered(body: Node2D) -> void:
 ## Congela la partida y muestra la pantalla final.
 func _end_game(title: String) -> void:
 	get_tree().paused = true
-	_end_screen.show_result(title)
+	var is_new_high_score: bool = SaveData.submit_score(score)
+	var subtitle: String = "¡Nuevo récord! %d" % [score] if is_new_high_score else "Puntos: %d · Récord: %d" % [score, SaveData.high_score]
+	_end_screen.show_result(title, subtitle)
 	_pause_menu.process_mode = Node.PROCESS_MODE_DISABLED

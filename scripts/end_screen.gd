@@ -6,6 +6,7 @@ extends CanvasLayer
 const MENU_SCENE_PATH: String = "res://scenes/main_menu.tscn"
 
 @onready var _title_label: Label = %TitleLabel
+@onready var _subtitle_label: Label = %SubtitleLabel
 @onready var _retry_button: Button = %RetryButton
 
 
@@ -13,9 +14,10 @@ func _ready() -> void:
 	hide()
 
 
-## Muestra la pantalla con el título indicado. Main la llama al ganar o al perder.
-func show_result(title: String) -> void:
+## Muestra la pantalla con un título y un subtítulo. Main la llama al ganar o al perder.
+func show_result(title: String, subtitle: String) -> void:
 	_title_label.text = title
+	_subtitle_label.text = subtitle
 	show()
 	_retry_button.grab_focus()
 
