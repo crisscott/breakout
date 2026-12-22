@@ -11,7 +11,9 @@ script = ExtResource("1_5l4w1")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1426493268]
 shape = SubResource("RectangleShape2D_0w5h4")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=275413274]
+[node name="Visual" type="Node2D" parent="." unique_id=4916338]
+
+[node name="ColorRect" type="ColorRect" parent="Visual" unique_id=275413274]
 offset_left = -32.0
 offset_top = -12.0
 offset_right = 32.0
