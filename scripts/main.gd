@@ -16,6 +16,12 @@ const BRICK_SCENE: PackedScene = preload("res://scenes/brick.tscn")
 @export_range(1, 9) var starting_lives: int = 3
 @export_range(0, 1000) var starting_score: int = 0
 
+@export_group("Screen shake")
+## Trauma al romper un ladrillo.
+@export_range(0.0, 1.0) var brick_trauma: float = 0.25
+## Trauma al perder una vida.
+@export_range(0.0, 1.0) var life_lost_trauma: float = 0.6
+
 
 var score: int = 0:
 	set(value):
@@ -32,6 +38,7 @@ var _lives: int = 0:
 @onready var _end_screen: EndScreen = $EndScreen
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _hud: Hud = $Hud
+@onready var _camera: ShakeCamera = $Camera
 
 
 func _ready() -> void:
@@ -72,6 +79,7 @@ func _spawn_bricks() -> void:
 func _on_brick_destroyed(points: int) -> void:
 	score += points
 	_bricks_left -= 1
+	_camera.add_trauma(brick_trauma)
 
 	print("Puntos: %d, Ladrillos restantes: %d" % [score, _bricks_left])
 
@@ -84,6 +92,7 @@ func _on_death_zone_body_entered(body: Node2D) -> void:
 	if body is Ball:
 		var ball: Ball = body as Ball
 		_lives -= 1
+		_camera.add_trauma(life_lost_trauma)
 		print("Vidas restantes: %d" % _lives)
 
 		if _lives <= 0:

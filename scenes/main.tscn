@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b1eatusedf0xa" path="res://scenes/pause_menu.tscn" id="4_jyhfs"]
 [ext_resource type="PackedScene" uid="uid://2pwf3lf33ip0" path="res://scenes/end_screen.tscn" id="5_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://8ha8shqvva6x" path="res://scenes/hud.tscn" id="6_tefeu"]
+[ext_resource type="Script" uid="uid://csb0woceaddgl" path="res://scripts/shake_camera.gd" id="7_o6xl0"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jyhfs"]
 size = Vector2(120, 20)
@@ -67,6 +68,7 @@ debug_color = Color(0.7019608, 0, 0.043137256, 0.41960785)
 
 [node name="Ball" parent="." unique_id=726270590 instance=ExtResource("2_0wfyh")]
 position = Vector2(683, 600)
+speed = 500.0
 
 [node name="DeathZone" type="Area2D" parent="." unique_id=717059324]
 
@@ -81,5 +83,9 @@ layer = 10
 layer = 10
 
 [node name="Hud" parent="." unique_id=1629324113 instance=ExtResource("6_tefeu")]
+
+[node name="Camera" type="Camera2D" parent="." unique_id=1966285763]
+anchor_mode = 0
+script = ExtResource("7_o6xl0")
 
 [connection signal="body_entered" from="DeathZone" to="." method="_on_death_zone_body_entered"]
