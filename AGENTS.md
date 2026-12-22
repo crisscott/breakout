@@ -32,5 +32,5 @@
 3. Ladrillos, instanciación y señales ✅
 4. Flujo del juego (menú, pausa, game over) ✅
 5. UI y persistencia ✅
-6. Juice (tweens, partículas, screen shake, audio) ← ACTUAL
-7. Export web + CI con GitHub Actions + itch.io
+6. Juice (tweens, partículas, screen shake, audio) ✅
+7. Export web + CI con GitHub Actions + itch.io ← ACTUAL
