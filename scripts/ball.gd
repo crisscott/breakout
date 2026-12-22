@@ -53,10 +53,13 @@ func _process_playing(delta: float) -> void:
 	var collider: Object = collision.get_collider()
 	if collider is Paddle and collision.get_normal().y < 0.0:
 		_bounce_off_paddle(collider as Paddle)
+		Sfx.play(&"paddle")
 	else:
 		velocity = velocity.bounce(collision.get_normal())
 		if collider is Brick:
 			(collider as Brick).hit()
+		else:
+			Sfx.play(&"wall")
 
 
 func _bounce_off_paddle(paddle: Paddle) -> void:

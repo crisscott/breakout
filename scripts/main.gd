@@ -93,6 +93,7 @@ func _on_death_zone_body_entered(body: Node2D) -> void:
 		var ball: Ball = body as Ball
 		_lives -= 1
 		_camera.add_trauma(life_lost_trauma)
+		Sfx.play(&"life_lost")
 		print("Vidas restantes: %d" % _lives)
 
 		if _lives <= 0:

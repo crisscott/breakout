@@ -32,8 +32,10 @@ func hit() -> void:
 
 	if _hits_left == 0:
 		destroyed.emit(points)
+		Sfx.play(&"brick_break")
 		_break()
 	else:
+		Sfx.play(&"brick_hit")
 		modulate.a = float(_hits_left) / float(max_hits)
 
 
