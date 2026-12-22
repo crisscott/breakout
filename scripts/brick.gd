@@ -1,6 +1,8 @@
 class_name Brick
 extends StaticBody2D
 
+const BREAK_PARTICLES_SCENE: PackedScene = preload("res://scenes/break_particles.tscn")
+
 ## Se emite cuando el ladrillo pierde su último golpe, justo antes de desaparecer.
 signal destroyed(points: int)
 
@@ -15,6 +17,7 @@ var _hits_left: int
 
 @onready var _visual: Node2D = $Visual
 @onready var _collision: CollisionShape2D = $CollisionShape2D
+@onready var _color: ColorRect = $Visual/ColorRect
 
 
 func _ready() -> void:
@@ -36,6 +39,7 @@ func hit() -> void:
 
 ## Animación de ruptura: el ladrillo deja de ser sólido, se anima y se libera al terminar.
 func _break() -> void:
+	_spawn_particles()
 	_collision.set_deferred("disabled", true)
 	var tween: Tween = create_tween().set_parallel(true)
 	tween.set_trans(Tween.TRANS_BACK)
@@ -43,3 +47,13 @@ func _break() -> void:
 	tween.tween_property(_visual, "scale", Vector2.ZERO, break_duration)
 	tween.tween_property(_visual, "modulate:a", 0.0, break_duration)
 	tween.chain().tween_callback(queue_free)
+
+
+## Lanza un estallido de partículas que vive independiente del ladrillo.
+func _spawn_particles() -> void:
+	var particles: BreakParticles = BREAK_PARTICLES_SCENE.instantiate() as BreakParticles
+
+	# Hermano del ladrillo: mismo padre, mismo sistema de coordenadas.
+	particles.position = position
+	particles.color = _color.color
+	get_parent().add_child(particles)
