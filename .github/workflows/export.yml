@@ -1,0 +1,61 @@
+name: Export web
+
+# Workflow reutilizable: no se dispara solo, lo llaman ci.yml (en cada PR)
+# y release.yml (al mergear a main). Así el export vive en un único sitio.
+on:
+  workflow_call:
+
+env:
+  # Debe coincidir con la versión del editor y con config/features de project.godot.
+  GODOT_VERSION: "4.8"
+
+jobs:
+  export-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Godot y sus plantillas pesan ~1 GB: se cachean por versión.
+      # Si cambias GODOT_VERSION, la clave cambia y se descargan de nuevo.
+      - name: Cache Godot y plantillas
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-stable
+
+      - name: Descargar Godot y plantillas
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" -O godot.zip
+          unzip -q godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+
+          # El .tpz es un zip con una carpeta templates/ dentro.
+          templates_dir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$templates_dir"
+          wget -q "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -O templates.tpz
+          unzip -q templates.tpz
+          mv templates/* "$templates_dir"
+
+      # .godot/ no está en el repo: hay que regenerar la caché de importación
+      # (texturas, audio, class_name) antes de exportar.
+      - name: Importar recursos
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Exportar
+        run: |
+          mkdir -p build/web
+          ~/godot/godot --headless --path . --export-release "Web" build/web/index.html
+
+      - name: Subir build como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: breakout-web
+          path: build/web
+          if-no-files-found: error

@@ -1,0 +1,128 @@
+name: Release
+
+# Al mergear un PR (squash) a main, el commit resultante lleva el título del PR.
+# De ese título (conventional commit) se deduce la nueva versión.
+#
+# Todo ocurre en un único workflow a propósito: un tag creado con GITHUB_TOKEN
+# NO dispara otros workflows (GitHub lo impide para evitar bucles), así que un
+# release.yml que escuchara `on: push: tags` nunca se ejecutaría.
+on:
+  push:
+    branches: [main]
+
+# Dos merges seguidos no deben calcular la misma versión en paralelo:
+# se encolan en orden, sin cancelar ninguno.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write # necesario para hacer push del tag
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # historial y tags completos, para encontrar el último tag
+
+      - name: Calcular siguiente versión
+        id: next
+        env:
+          # El mensaje pasa por variable de entorno, NUNCA interpolado con ${{ }}
+          # dentro de `run`: un título de PR malicioso podría inyectar comandos.
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          title="$(printf '%s\n' "$COMMIT_MESSAGE" | head -n 1)"
+          last_tag="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo v0.0.0)"
+          IFS=. read -r major minor patch <<< "${last_tag#v}"
+          echo "Último tag: $last_tag · Commit: $title"
+
+          # Conventional commits: tipo(scope opcional)!: → major, feat → minor, fix → patch.
+          # El resto (docs, chore, refactor, ci…) no cambia nada para el jugador: sin versión.
+          scope='(\([^)]*\))?'
+          if [[ "$title" =~ ^[a-z]+${scope}!: ]]; then
+            bump=major
+          elif [[ "$title" =~ ^feat${scope}: ]]; then
+            bump=minor
+          elif [[ "$title" =~ ^fix${scope}: ]]; then
+            bump=patch
+          else
+            bump=none
+          fi
+
+          case "$bump" in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+            none)  echo "Este commit no genera versión."; exit 0 ;;
+            *)     echo "::error::bump inválido: '$bump'"; exit 1 ;;
+          esac
+
+          tag="v$major.$minor.$patch"
+          echo "Nueva versión: $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Crear y subir tag
+        if: steps.next.outputs.tag != ''
+        env:
+          TAG: ${{ steps.next.outputs.tag }}
+        run: |
+          git tag "$TAG"
+          git push origin "$TAG"
+
+  export:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    uses: ./.github/workflows/export.yml
+
+  github-release:
+    needs: [version, export]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar build
+        uses: actions/download-artifact@v4
+        with:
+          name: breakout-web
+          path: breakout-web
+
+      - name: Crear GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          (cd breakout-web && zip -qr "../breakout-web-$TAG.zip" .)
+          gh release create "$TAG" "breakout-web-$TAG.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Breakout $TAG" \
+            --generate-notes
+
+  # Se activa al definir la variable ITCH_GAME (p. ej. "usuario/breakout")
+  # y el secreto BUTLER_API_KEY en Settings → Secrets and variables → Actions.
+  itch:
+    needs: [version, export]
+    if: vars.ITCH_GAME != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar build
+        uses: actions/download-artifact@v4
+        with:
+          name: breakout-web
+          path: breakout-web
+
+      - name: Instalar butler
+        run: |
+          curl -sSfL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+
+      - name: Publicar en itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          TARGET: ${{ vars.ITCH_GAME }}:html5
+          TAG: ${{ needs.version.outputs.tag }}
+        run: ./butler/butler push breakout-web "$TARGET" --userversion "${TAG#v}"

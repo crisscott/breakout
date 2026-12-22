@@ -1,0 +1,17 @@
+name: CI
+
+# Valida que el juego exporta antes de que un PR pueda entrar a main.
+# El job "export / export-web" es el check obligatorio de la regla de la rama.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Si subes otro commit al mismo PR, cancela el run anterior: solo importa el último.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export:
+    uses: ./.github/workflows/export.yml
